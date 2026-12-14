@@ -1,0 +1,22 @@
+
+services:
+  db:
+    image: postgres:16
+    container_name: spendsense-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: spendsense
+      POSTGRES_PASSWORD: spendsense_local
+      POSTGRES_DB: spendsense
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U spendsense -d spendsense"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgres_data:
