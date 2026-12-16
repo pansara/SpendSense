@@ -1,4 +1,9 @@
 from fastapi import FastAPI
+from fastapi import Depends
+from sqlalchemy import text
+from sqlalchemy.orm import Session
+
+from app.db.session import get_db
 
 app = FastAPI(
   title="SpendSense API",
@@ -20,3 +25,11 @@ async def health_check():
     "application": "SpendSense API"
   }
 
+@app.get("/health/db")
+def database_health(db: Session = Depends(get_db)):
+    db.execute(text("SELECT 1"))
+
+    return {
+        "database": "connected",
+        "status": "healthy",
+    }
