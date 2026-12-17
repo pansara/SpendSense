@@ -2,7 +2,7 @@ from fastapi import FastAPI
 from fastapi import Depends
 from sqlalchemy import text
 from sqlalchemy.orm import Session
-
+from app.api.upload import router as upload_router
 from app.db.session import get_db
 
 app = FastAPI(
@@ -10,6 +10,8 @@ app = FastAPI(
   description="AI-powered personal finance analytics tool",
   version="0.1.0"
 )
+
+app.include_router(upload_router, prefix="/api/v1")
 
 @app.get("/")
 async def root():
