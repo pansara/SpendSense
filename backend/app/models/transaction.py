@@ -9,7 +9,10 @@ from sqlalchemy import (
     String,
     Text,
     func,
+    String, 
+    UniqueConstraint,
 )
+
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base
@@ -50,9 +53,22 @@ class Transaction(Base):
         server_default=func.now(),
     )
 
+    import_key: Mapped[str] = mapped_column(
+        String(64),
+        nullable=False,
+    )
+
     account: Mapped["Account"] = relationship(
         back_populates="transactions"
     )
     category: Mapped["Category | None"] = relationship(
         back_populates="transactions"
+    )
+
+    __table_args__ = (
+        UniqueConstraint(
+            "account_id",
+            "import_key",
+            name="uq_transaction_account_import_key",
+        ),
     )
