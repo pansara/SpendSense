@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 from app.models.account import Account
 from app.models.transaction import Transaction
 
+from app.services.categorization_service import categorize_transaction
 
 def save_transactions(
     db: Session,
@@ -47,9 +48,16 @@ def save_transactions(
             amount=amount,
         )
 
+        category = categorize_transaction(
+            description=transaction["description"],
+            transaction_type=transaction["transaction_type"],
+            db=db,
+        )
+
         records.append(
             {
                 "account_id": account_id,
+                "category_id": category.id,
                 "transaction_date": transaction["transaction_date"],
                 "description": transaction["description"],
                 "amount": amount,
